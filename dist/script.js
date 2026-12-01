@@ -213,3 +213,55 @@
     });
   });
 })();
+
+// Popup del webinar: una vez por visita, se apaga solo el 17/12/2026 a las 17:30 (hora de Chile, UTC-3).
+(() => {
+  const root = document.getElementById('webinar');
+  if (!root) return;
+  const END = new Date('2026-12-17T17:30:00-03:00').getTime();
+  if (Date.now() >= END) { root.remove(); return; }
+  const KEY = 'nsWebinar17dic';
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) { /* sin almacenamiento: se muestra igual */ }
+
+  const img = root.querySelector('img');
+  const closeBtn = root.querySelector('.wb-close');
+  const cta = root.querySelector('.wb-cta');
+  let lastFocus = null;
+
+  function onKey(e) {
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key !== 'Tab') return;
+    const first = closeBtn, last = cta;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!root.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+  function open() {
+    if (!root.hidden || Date.now() >= END) return;
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    document.documentElement.classList.add('wb-lock');
+    requestAnimationFrame(() => root.classList.add('is-open'));
+    closeBtn.focus({ preventScroll: true });
+    document.addEventListener('keydown', onKey);
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* nada */ }
+  }
+  function close() {
+    root.classList.remove('is-open');
+    document.documentElement.classList.remove('wb-lock');
+    document.removeEventListener('keydown', onKey);
+    setTimeout(() => { root.hidden = true; }, 250);
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+  closeBtn.addEventListener('click', close);
+
+  function show() {
+    img.loading = 'eager';
+    const ready = img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]).then(open);
+  }
+  const start = () => setTimeout(show, 2500);
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start);
+})();
