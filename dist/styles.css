@@ -153,3 +153,20 @@ a { -webkit-tap-highlight-color: transparent; }
   .m-logo { filter: drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(4,20,12,.7)); }
   .m-hero, .m-about, .m-products, .m-places, .m-cta { padding-inline: max(24px, calc((100% - 620px) / 2)); }
 }
+
+/* Popup webinar */
+html.wb-lock { overflow: hidden; }
+.wb { position: fixed; inset: 0; z-index: 1000; display: flex; padding: 20px 16px; overflow-y: auto; background: rgba(4, 20, 12, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; transition: opacity .25s ease; font-family: "Nunito Sans", "Avenir", "Segoe UI", Arial, sans-serif; }
+.wb[hidden] { display: none; }
+.wb.is-open { opacity: 1; }
+.wb-card { position: relative; margin: auto; width: min(100%, max(260px, calc((100vh - 200px) * .8)), 520px); width: min(100%, max(260px, calc((100dvh - 200px) * .8)), 520px); transform: translateY(14px) scale(.97); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.wb.is-open .wb-card { transform: none; }
+.wb-img { display: block; overflow: hidden; border-radius: 18px; background: #091f15; box-shadow: 0 24px 60px rgba(0, 0, 0, .45); }
+.wb-img img { display: block; width: 100%; height: auto; }
+.wb-cta { display: flex; align-items: center; justify-content: center; height: 52px; margin-top: 12px; border-radius: 999px; background: #33a86b; color: #fff; font-size: 1.05rem; font-weight: 800; text-decoration: none; box-shadow: 0 10px 24px rgba(0, 0, 0, .3); transition: background .2s ease; }
+.wb-cta:hover, .wb-cta:focus-visible { background: #2b9460; outline: none; }
+.wb-close { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 0 10px auto; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #091f15; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.wb-close svg { width: 18px; height: 18px; }
+.wb-close:hover { background: #e7f6ee; }
+.wb-close:focus-visible, .wb-cta:focus-visible { box-shadow: 0 0 0 3px #fff, 0 0 0 6px #33a86b; outline: none; }
+@media (prefers-reduced-motion: reduce) { .wb, .wb-card { transition: none; } }
